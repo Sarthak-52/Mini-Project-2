@@ -1,0 +1,47 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/usr/src/app/src
+    environment:
+      - WATCHPACK_POLLING=true
+    networks:
+      - mern-network
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - AI_ENGINE_URL=http://ai-engine:8000/predict
+      - MONGO_URI=mongodb://database:27017/neuralarmor
+    networks:
+      - mern-network
+      - ai-network
+
+  # --- The Missing Piece: MongoDB! ---
+  database:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db # This saves your data permanently
+    networks:
+      - mern-network
+
+  ai-engine:
+    build: ./ai-engine
+    networks:
+      - ai-network 
+
+networks:
+  mern-network:
+    driver: bridge
+  ai-network:
+    internal: true
+
+# Declare the permanent storage drive for Mongo
+volumes:
+  mongo-data:
